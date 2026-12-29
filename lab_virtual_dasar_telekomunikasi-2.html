@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Virtual Dasar Telekomunikasi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        lab: {
+                            bg: '#0b0f19',
+                            panel: '#111827',
+                            card: '#162033',
+                            border: '#23314d',
+                            neon: '#00f59b',
+                            cyan: '#00e5ff',
+                            amber: '#ffb300',
+                            rose: '#ff4757'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styling for instrument sliders & scrollbars */
+        body {
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 6px;
+            border-radius: 9999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #00e5ff;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(0, 229, 255, 0.7);
+            border: 2px solid #0b0f19;
+            transition: transform 0.1s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"].slider-neon::-webkit-slider-thumb {
+            background: #00f59b;
+            box-shadow: 0 0 8px rgba(0, 245, 155, 0.7);
+        }
+        input[type="range"].slider-amber::-webkit-slider-thumb {
+            background: #ffb300;
+            box-shadow: 0 0 8px rgba(255, 179, 0, 0.7);
+        }
+        input[type="range"].slider-rose::-webkit-slider-thumb {
+            background: #ff4757;
+            box-shadow: 0 0 8px rgba(255, 71, 87, 0.7);
+        }
+        .crt-screen {
+            background: radial-gradient(circle at center, #0a1922 0%, #050b10 100%);
+            box-shadow: inset 0 0 24px rgba(0, 229, 255, 0.12);
+        }
+        .crt-screen-green {
+            background: radial-gradient(circle at center, #071b14 0%, #040c09 100%);
+            box-shadow: inset 0 0 24px rgba(0, 245, 155, 0.12);
+        }
+        /* Subtle scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0b0f19; }
+        ::-webkit-scrollbar-thumb { background: #23314d; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334870; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-lab-cyan/30 selection:text-white">
+
+    <!-- Header & Brand -->
+    <header class="bg-lab-panel/90 backdrop-blur border-b border-lab-border sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-lab-neon/20 to-lab-cyan/20 border border-lab-cyan/40 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6 text-lab-neon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12h3l3-8 4 16 3-8h5" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                            Lab Virtual Dasar Telekomunikasi
+                            <span class="hidden sm:inline-block text-[10px] font-mono-tech uppercase tracking-wider px-2 py-0.5 rounded-full bg-lab-neon/10 text-lab-neon border border-lab-neon/30">v2.0 Interactive</span>
+                        </h1>
+                        <p class="text-xs text-slate-400">Simulasi Praktikum & Kompetensi Teknis (Analitis & Praktis)</p>
+                    </div>
+                </div>
+
+                <!-- Module Navigation Tabs -->
+                <nav class="flex overflow-x-auto pb-1 md:pb-0 gap-1.5" aria-label="Navigasi Modul">
+                    <button onclick="switchTab(1)" id="tab-btn-1" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all border border-lab-cyan bg-lab-cyan/15 text-lab-cyan shadow-sm">
+                        1. Parameter & Shannon
+                    </button>
+                    <button onclick="switchTab(2)" id="tab-btn-2" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all border border-transparent text-slate-400 hover:text-white hover:bg-slate-800/70">
+                        2. Alat Ukur Virtual
+                    </button>
+                    <button onclick="switchTab(3)" id="tab-btn-3" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all border border-transparent text-slate-400 hover:text-white hover:bg-slate-800/70">
+                        3. Sistem Modulasi & Noise
+                    </button>
+                    <button onclick="switchTab(4)" id="tab-btn-4" class="tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all border border-transparent text-slate-400 hover:text-white hover:bg-slate-800/70">
+                        4. Link Budget
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- MODUL 1: PERHITUNGAN PARAMETER KINERJA (dB, dBm, dBW, SNR, SHANNON)   -->
+        <!-- ===================================================================== -->
+        <section id="module-1" class="module-section space-y-6">
+            <!-- Header Banner & Guide -->
+            <div class="bg-lab-panel border border-lab-border rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-mono-tech text-lab-neon uppercase tracking-wider">Modul 01 • Kompetensi Analitis</span>
+                    <h2 class="text-xl font-bold text-white mt-0.5">Perhitungan Parameter Kinerja & Kapasitas Kanal</h2>
+                    <p class="text-sm text-slate-400 mt-1">Konversi satuan daya (Watt, dBm, dBW), analisis penguatan/redaman, SNR, dan simulasi Teorema Shannon-Hartley.</p>
+                </div>
+                <div class="bg-lab-card border border-lab-border/80 rounded-xl p-3 text-xs text-slate-300 lg:max-w-md">
+                    <div class="font-semibold text-lab-cyan mb-1">💡 Panduan Eksperimen Mini:</div>
+                    Coba naikkan <strong>SNR</strong> dari 10 dB ke 20 dB pada Bandwidth tetap, lalu bandingkan kenaikannya dengan menggandakan <strong>Bandwidth</strong>. Amati mana yang lebih efisien meningkatkan kapasitas kanal (C).
+                </div>
+            </div>
+
+            <!-- Grid: Power Converter & Gain/SNR Calculator -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Konverter Daya -->
+                <div class="bg-lab-panel border border-lab-border rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-semibold text-white flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-lab-cyan"></span>
+                                Konverter Daya (Watt ↔ dBm ↔ dBW)
+                            </h3>
+                            <span class="text-[11px] font-mono-tech text-slate-400">Ref: 1 mW & 1 W</span>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Daya dalam Watt (W)</label>
+                                <input type="number" id="conv-watt" step="any" value="1" oninput="convertPower('watt')"
+                                    class="w-full bg-lab-card border border-lab-border rounded-lg px-3 py-2 text-white font-mono-tech focus:outline-none focus:border-lab-cyan">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1">Daya dalam dBm</label>
+                                    <input type="number" id="conv-dbm" step="any" value="30" oninput="convertPower('dbm')"
+                                        class="w-full bg-lab-card border border-lab-border rounded-lg px-3 py-2 text-lab-neon font-mono-tech focus:outline-none focus:border-lab-neon">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1">Daya dalam dBW</label>
+                                    <input type="number" id="conv-dbw" step="any" value="0" oninput="convertPower('dbw')"
+                                        class="w-full bg-lab-card border border-lab-border rounded-lg px-3 py-2 text-lab-cyan font-mono-tech focus:outline-none focus:border-lab-cyan">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Presets -->
+                        <div class="mt-4 flex flex-wrap gap-2">
+                            <button onclick="setPowerPreset(0.001)" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">1 mW (0 dBm)</button>
+                            <button onclick="setPowerPreset(0.1)" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">100 mW (Wi-Fi)</button>
+                            <button onclick="setPowerPreset(1)" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">1 W (30 dBm)</button>
+                            <button onclick="setPowerPreset(40)" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">40 W (BTS)</button>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-3 border-t border-lab-border/70 text-[11px] font-mono-tech text-slate-400 flex flex-wrap gap-x-4 gap-y-1">
+                        <span>P(dBm) = 10·log₁₀(P_mW)</span>
+                        <span>P(dBW) = P(dBm) - 30</span>
+                    </div>
+                </div>
+
+                <!-- Kalkulator Gain / Attenuation & SNR -->
+                <div class="bg-lab-panel border border-lab-border rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-semibold text-white flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-lab-amber"></span>
+                                Kalkulator Gain / Redaman & SNR
+                            </h3>
+                            <span class="text-[11px] font-mono-tech text-slate-400">Rasio Daya</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-lab-card/60 border border-lab-border/60 rounded-xl p-3 space-y-2.5">
+                                <div class="text-xs font-medium text-lab-amber">Penguatan / Redaman</div>
+                                <div>
+                                    <label class="block text-[11px] text-slate-400 mb-1">Daya Input P_in (mW)</label>
+                                    <input type="number" id="calc-pin" value="10" min="0.000001" step="any" oninput="calcGainSNR()"
+                                        class="w-full bg-lab-bg border border-lab-border rounded-lg px-2.5 py-1.5 text-sm text-white font-mono-tech">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-slate-400 mb-1">Daya Output P_out (mW)</label>
+                                    <input type="number" id="calc-pout" value="100" min="0.000001" step="any" oninput="calcGainSNR()"
+                                        class="w-full bg-lab-bg border border-lab-border rounded-lg px-2.5 py-1.5 text-sm text-white font-mono-tech">
+                                </div>
+                                <div class="pt-1 flex items-center justify-between text-xs">
+                                    <span class="text-slate-400">Hasil:</span>
+                                    <span id="out-gain" class="font-mono-tech font-bold text-lab-neon">+10.00 dB (Gain)</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-lab-card/60 border border-lab-border/60 rounded-xl p-3 space-y-2.5">
+                                <div class="text-xs font-medium text-lab-cyan">Signal-to-Noise Ratio (SNR)</div>
+                                <div>
+                                    <label class="block text-[11px] text-slate-400 mb-1">Daya Sinyal S (mW)</label>
+                                    <input type="number" id="calc-s" value="50" min="0.000001" step="any" oninput="calcGainSNR()"
+                                        class="w-full bg-lab-bg border border-lab-border rounded-lg px-2.5 py-1.5 text-sm text-white font-mono-tech">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-slate-400 mb-1">Daya Noise N (mW)</label>
+                                    <input type="number" id="calc-n" value="0.5" min="0.000001" step="any" oninput="calcGainSNR()"
+                                        class="w-full bg-lab-bg border border-lab-border rounded-lg px-2.5 py-1.5 text-sm text-white font-mono-tech">
+                                </div>
+                                <div class="pt-1 flex flex-col gap-0.5 text-xs">
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-400">SNR Linear:</span>
+                                        <span id="out-snr-lin" class="font-mono-tech text-white">100.00</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-400">SNR (dB):</span>
+                                        <span id="out-snr-db" class="font-mono-tech font-bold text-lab-cyan">20.00 dB</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-3 border-t border-lab-border/70 text-[11px] font-mono-tech text-slate-400 flex flex-wrap gap-x-4 gap-y-1">
+                        <span>G(dB) = 10·log₁₀(P_out/P_in)</span>
+                        <span>SNR(dB) = 10·log₁₀(S/N)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulator Shannon-Hartley -->
+            <div class="bg-lab-panel border border-lab-border rounded-2xl p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h3 class="font-semibold text-white text-lg flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-lab-neon"></span>
+                            Simulator Kapasitas Kanal Shannon-Hartley
+                        </h3>
+                        <p class="text-xs font-mono-tech text-slate-400 mt-0.5">C = B · log₂(1 + S/N) &nbsp;|&nbsp; S/N = 10^(SNR_dB / 10)</p>
+                    </div>
+                    <div class="bg-lab-card border border-lab-neon/40 rounded-xl px-4 py-2 text-right">
+                        <div class="text-[11px] text-slate-400 uppercase tracking-wider">Kapasitas Kanal Maks (C)</div>
+                        <div id="shannon-result" class="text-2xl font-mono-tech font-bold text-lab-neon">66.58 Mbps</div>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 bg-lab-card/50 border border-lab-border/70 rounded-xl p-4">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-xs font-medium text-slate-300">Bandwidth (B)</label>
+                            <div class="flex items-center gap-2">
+                                <span id="shannon-bw-label" class="font-mono-tech text-sm text-lab-cyan font-semibold">10.0 MHz</span>
+                                <select id="shannon-bw-unit" onchange="updateShannon()" class="bg-lab-bg border border-lab-border rounded px-1.5 py-0.5 text-xs text-slate-300">
+                                    <option value="1">Hz</option>
+                                    <option value="1000">kHz</option>
+                                    <option value="1000000" selected>MHz</option>
+                                </select>
+                            </div>
+                        </div>
+                        <input type="range" id="shannon-bw" min="1" max="100" step="0.5" value="10" oninput="updateShannon()" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-xs font-medium text-slate-300">Signal-to-Noise Ratio (SNR)</label>
+                            <span id="shannon-snr-label" class="font-mono-tech text-sm text-lab-neon font-semibold">20.0 dB <span class="text-xs text-slate-400 font-normal">(100.0x)</span></span>
+                        </div>
+                        <input type="range" id="shannon-snr" min="-10" max="40" step="0.5" value="20" oninput="updateShannon()" class="w-full slider-neon">
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="bg-lab-bg border border-lab-border rounded-xl p-3">
+                        <div class="text-xs font-medium text-slate-300 mb-2 flex justify-between">
+                            <span>Kurva Kapasitas (C) vs SNR (dB)</span>
+                            <span class="text-lab-cyan font-mono-tech">B tetap</span>
+                        </div>
+                        <div class="w-full h-56 relative">
+                            <canvas id="canvas-shannon-snr" class="w-full h-full rounded-lg"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-lab-bg border border-lab-border rounded-xl p-3">
+                        <div class="text-xs font-medium text-slate-300 mb-2 flex justify-between">
+                            <span>Kurva Kapasitas (C) vs Bandwidth (B)</span>
+                            <span class="text-lab-neon font-mono-tech">SNR tetap</span>
+                        </div>
+                        <div class="w-full h-56 relative">
+                            <canvas id="canvas-shannon-bw" class="w-full h-full rounded-lg"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- MODUL 2: PENGOPERASIAN ALAT UKUR VIRTUAL (FG, OSILOSKOP, SPECTRUM)    -->
+        <!-- ===================================================================== -->
+        <section id="module-2" class="module-section hidden space-y-6">
+            <div class="bg-lab-panel border border-lab-border rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-mono-tech text-lab-cyan uppercase tracking-wider">Modul 02 • Kompetensi Praktis Laboratorium</span>
+                    <h2 class="text-xl font-bold text-white mt-0.5">Alat Ukur Virtual: Function Generator, Osiloskop & Spectrum Analyzer</h2>
+                    <p class="text-sm text-slate-400 mt-1">Amati hubungan antara sinyal pada <strong>domain waktu</strong> (Osiloskop) dan <strong>domain frekuensi</strong> (Spectrum Analyzer) secara real-time.</p>
+                </div>
+                <div class="bg-lab-card border border-lab-border/80 rounded-xl p-3 text-xs text-slate-300 lg:max-w-md">
+                    <div class="font-semibold text-lab-neon mb-1">💡 Panduan Eksperimen Mini:</div>
+                    Pilih modulasi <strong>AM</strong> lalu naikkan indeks modulasi (m) ke 1.0. Amati munculnya <em>Upper & Lower Sideband</em> (fc ± fm) pada layar Spectrum Analyzer di sisi kanan.
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                <!-- Panel Kontrol Function Generator -->
+                <div class="xl:col-span-4 bg-lab-panel border border-lab-border rounded-2xl p-5 space-y-5">
+                    <div class="flex items-center justify-between border-b border-lab-border pb-3">
+                        <h3 class="font-semibold text-white flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-lab-amber"></span>
+                            Function Generator
+                        </h3>
+                        <button id="osc-run-btn" onclick="toggleOscRun()" class="px-3 py-1 rounded-lg text-xs font-mono-tech font-bold bg-lab-neon/15 text-lab-neon border border-lab-neon/40 hover:bg-lab-neon/25 transition">
+                            ● RUN
+                        </button>
+                    </div>
+
+                    <!-- Waveform Selector -->
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-2">Bentuk Gelombang Informasi</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="setFgWave('sine')" id="fg-wave-sine" class="fg-wave-btn py-2 rounded-lg text-xs font-medium border border-lab-cyan bg-lab-cyan/15 text-lab-cyan">Sine</button>
+                            <button onclick="setFgWave('square')" id="fg-wave-square" class="fg-wave-btn py-2 rounded-lg text-xs font-medium border border-lab-border bg-lab-card text-slate-400 hover:text-white">Square</button>
+                            <button onclick="setFgWave('triangle')" id="fg-wave-triangle" class="fg-wave-btn py-2 rounded-lg text-xs font-medium border border-lab-border bg-lab-card text-slate-400 hover:text-white">Triangle</button>
+                        </div>
+                    </div>
+
+                    <!-- Modulation Selector -->
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-2">Mode Modulasi</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="setFgMod('none')" id="fg-mod-none" class="fg-mod-btn py-2 rounded-lg text-xs font-medium border border-lab-neon bg-lab-neon/15 text-lab-neon">Tanpa Mod.</button>
+                            <button onclick="setFgMod('am')" id="fg-mod-am" class="fg-mod-btn py-2 rounded-lg text-xs font-medium border border-lab-border bg-lab-card text-slate-400 hover:text-white">AM</button>
+                            <button onclick="setFgMod('fm')" id="fg-mod-fm" class="fg-mod-btn py-2 rounded-lg text-xs font-medium border border-lab-border bg-lab-card text-slate-400 hover:text-white">FM</button>
+                        </div>
+                    </div>
+
+                    <!-- Sliders -->
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-300">Frekuensi Sinyal (fₘ)</span>
+                                <span id="fg-freq-val" class="font-mono-tech text-lab-cyan">2.0 kHz</span>
+                            </div>
+                            <input type="range" id="fg-freq" min="0.5" max="8" step="0.5" value="2" oninput="updateFgLabels()" class="w-full">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-300">Amplitudo (A)</span>
+                                <span id="fg-amp-val" class="font-mono-tech text-lab-neon">2.0 Vp</span>
+                            </div>
+                            <input type="range" id="fg-amp" min="0.5" max="5" step="0.1" value="2" oninput="updateFgLabels()" class="w-full slider-neon">
+                        </div>
+
+                        <div id="fg-mod-controls" class="hidden space-y-4 pt-3 border-t border-lab-border/70">
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-slate-300">Frekuensi Pembawa (fᶜ)</span>
+                                    <span id="fg-fc-val" class="font-mono-tech text-lab-amber">18.0 kHz</span>
+                                </div>
+                                <input type="range" id="fg-fc" min="10" max="30" step="1" value="18" oninput="updateFgLabels()" class="w-full slider-amber">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-slate-300" id="fg-mod-index-title">Indeks Modulasi (m)</span>
+                                    <span id="fg-mod-index-val" class="font-mono-tech text-lab-amber">0.8</span>
+                                </div>
+                                <input type="range" id="fg-mod-index" min="0.1" max="1.5" step="0.1" value="0.8" oninput="updateFgLabels()" class="w-full slider-amber">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scope Scales -->
+                    <div class="pt-3 border-t border-lab-border/70 grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Time / Div</label>
+                            <select id="osc-timediv" class="w-full bg-lab-card border border-lab-border rounded-lg px-2 py-1.5 text-xs font-mono-tech text-white">
+                                <option value="0.1">0.1 ms/div</option>
+                                <option value="0.2" selected>0.2 ms/div</option>
+                                <option value="0.5">0.5 ms/div</option>
+                                <option value="1.0">1.0 ms/div</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Volt / Div</label>
+                            <select id="osc-voltdiv" class="w-full bg-lab-card border border-lab-border rounded-lg px-2 py-1.5 text-xs font-mono-tech text-white">
+                                <option value="1">1 V/div</option>
+                                <option value="2" selected>2 V/div</option>
+                                <option value="5">5 V/div</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Layar Osiloskop & Spectrum Analyzer -->
+                <div class="xl:col-span-8 space-y-6">
+                    <!-- Osiloskop -->
+                    <div class="bg-lab-panel border border-lab-border rounded-2xl p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-mono-tech font-bold text-lab-neon">CH1 • OSILOSKOP (Domain Waktu)</span>
+                            </div>
+                            <span id="osc-readout" class="text-[11px] font-mono-tech text-slate-400">Vpp: 4.0 V | f: 2.0 kHz</span>
+                        </div>
+                        <div class="crt-screen-green border border-lab-neon/30 rounded-xl overflow-hidden h-60 relative">
+                            <canvas id="canvas-osc" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Spectrum Analyzer -->
+                    <div class="bg-lab-panel border border-lab-border rounded-2xl p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-mono-tech font-bold text-lab-cyan">FFT • SPECTRUM ANALYZER (Domain Frekuensi)</span>
+                            </div>
+                            <span class="text-[11px] font-mono-tech text-slate-400">Span: 0 – 40 kHz</span>
+                        </div>
+                        <div class="crt-screen border border-lab-cyan/30 rounded-xl overflow-hidden h-56 relative">
+                            <canvas id="canvas-spec" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- MODUL 3: SIMULASI SISTEM TELEKOMUNIKASI (MODULASI, AWGN, DEMODULASI)  -->
+        <!-- ===================================================================== -->
+        <section id="module-3" class="module-section hidden space-y-6">
+            <div class="bg-lab-panel border border-lab-border rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-mono-tech text-lab-amber uppercase tracking-wider">Modul 03 • Simulasi Sistem End-to-End</span>
+                    <h2 class="text-xl font-bold text-white mt-0.5">Modulasi, Kanal Ber-noise (AWGN), & Demodulasi</h2>
+                    <p class="text-sm text-slate-400 mt-1">Simulasikan transmisi sinyal melalui kanal yang mengalami gangguan <em>Additive White Gaussian Noise</em> (AWGN) dan amati kualitas hasil demodulasi.</p>
+                </div>
+                <div class="bg-lab-card border border-lab-border/80 rounded-xl p-3 text-xs text-slate-300 lg:max-w-md">
+                    <div class="font-semibold text-lab-amber mb-1">💡 Panduan Eksperimen Mini:</div>
+                    Turunkan slider <strong>SNR Kanal</strong> ke bawah 5 dB pada mode <strong>AM</strong> dan <strong>FM</strong>. Bandingkan ketahanan sinyal FM terhadap noise dibanding AM pada hasil demodulasi di paling bawah.
+                </div>
+            </div>
+
+            <!-- Interactive Block Diagram -->
+            <div class="bg-lab-panel border border-lab-border rounded-2xl p-5">
+                <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs font-mono-tech">
+                    <div class="px-3 py-2 rounded-lg bg-lab-card border border-lab-cyan/50 text-lab-cyan font-semibold">1. Sinyal Informasi</div>
+                    <span class="text-slate-500">→</span>
+                    <div class="px-3 py-2 rounded-lg bg-lab-card border border-lab-neon/50 text-lab-neon font-semibold">2. Modulator (<span id="sys-block-mod">AM</span>)</div>
+                    <span class="text-slate-500">→</span>
+                    <div class="px-3 py-2 rounded-lg bg-lab-card border border-lab-rose/50 text-lab-rose font-semibold">3. Kanal AWGN (<span id="sys-block-snr">15 dB</span>)</div>
+                    <span class="text-slate-500">→</span>
+                    <div class="px-3 py-2 rounded-lg bg-lab-card border border-lab-amber/50 text-lab-amber font-semibold">4. Demodulator</div>
+                    <span class="text-slate-500">→</span>
+                    <div class="px-3 py-2 rounded-lg bg-lab-card border border-white/30 text-white font-semibold">5. Output</div>
+                </div>
+
+                <!-- Controls Bar -->
+                <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5 bg-lab-card/60 border border-lab-border rounded-xl p-4">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-2">Teknik Modulasi</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="setSysMod('AM')" id="sys-mod-AM" class="sys-mod-btn py-1.5 rounded-lg text-xs font-medium border border-lab-neon bg-lab-neon/15 text-lab-neon">AM</button>
+                            <button onclick="setSysMod('FM')" id="sys-mod-FM" class="sys-mod-btn py-1.5 rounded-lg text-xs font-medium border border-lab-border bg-lab-bg text-slate-400 hover:text-white">FM</button>
+                            <button onclick="setSysMod('BPSK')" id="sys-mod-BPSK" class="sys-mod-btn py-1.5 rounded-lg text-xs font-medium border border-lab-border bg-lab-bg text-slate-400 hover:text-white">BPSK</button>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-2">
+                            <span class="text-slate-300">Kualitas Kanal / SNR</span>
+                            <span id="sys-snr-val" class="font-mono-tech font-bold text-lab-rose">15 dB</span>
+                        </div>
+                        <input type="range" id="sys-snr" min="-5" max="30" step="1" value="15" oninput="drawSysSim()" class="w-full slider-rose">
+                    </div>
+                    <div class="flex items-center justify-between bg-lab-bg border border-lab-border rounded-xl px-4 py-2">
+                        <div>
+                            <div class="text-[11px] text-slate-400">Indikator Kualitas</div>
+                            <div id="sys-quality-text" class="text-sm font-bold text-lab-neon">Sangat Baik</div>
+                        </div>
+                        <div id="sys-quality-badge" class="w-3.5 h-3.5 rounded-full bg-lab-neon shadow-[0_0_10px_#00f59b]"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Aligned Signal Graphs -->
+            <div class="space-y-4">
+                <div class="bg-lab-panel border border-lab-border rounded-2xl p-4">
+                    <div class="flex justify-between text-xs mb-2">
+                        <span class="font-mono-tech font-semibold text-lab-cyan">A. Sinyal Informasi Asli (Baseband / Tx)</span>
+                        <span id="sys-label-a" class="text-slate-400">Analog Sine Wave</span>
+                    </div>
+                    <div class="h-36 bg-lab-bg border border-lab-border rounded-xl overflow-hidden">
+                        <canvas id="canvas-sys-tx" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-lab-panel border border-lab-border rounded-2xl p-4">
+                    <div class="flex justify-between text-xs mb-2">
+                        <span class="font-mono-tech font-semibold text-lab-rose">B. Sinyal Termodulasi di Kanal + Noise (AWGN)</span>
+                        <span class="text-slate-400">Diterima Antena Rx</span>
+                    </div>
+                    <div class="h-36 bg-lab-bg border border-lab-border rounded-xl overflow-hidden">
+                        <canvas id="canvas-sys-ch" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-lab-panel border border-lab-border rounded-2xl p-4">
+                    <div class="flex justify-between text-xs mb-2">
+                        <span class="font-mono-tech font-semibold text-lab-neon">C. Sinyal Hasil Demodulasi (Output Rx)</span>
+                        <span id="sys-label-c" class="text-slate-400">Hasil Pemulihan Sinyal</span>
+                    </div>
+                    <div class="h-36 bg-lab-bg border border-lab-border rounded-xl overflow-hidden">
+                        <canvas id="canvas-sys-rx" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- MODUL 4: LINK BUDGET SEDERHANA (NIRKABEL & KABEL)                     -->
+        <!-- ===================================================================== -->
+        <section id="module-4" class="module-section hidden space-y-6">
+            <div class="bg-lab-panel border border-lab-border rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-mono-tech text-lab-neon uppercase tracking-wider">Modul 04 • Perencanaan Lintasan Transmisi</span>
+                    <h2 class="text-xl font-bold text-white mt-0.5">Kalkulator & Profil Daya Link Budget</h2>
+                    <p class="text-sm text-slate-400 mt-1">Hitung kelayakan daya terima (Prx) dan <em>Fade Margin</em> untuk lintasan transmisi Nirkabel (FSPL) maupun Kabel (Koaksial / Serat Optik).</p>
+                </div>
+                <div class="bg-lab-card border border-lab-border/80 rounded-xl p-3 text-xs text-slate-300 lg:max-w-md">
+                    <div class="font-semibold text-lab-cyan mb-1">💡 Panduan Eksperimen Mini:</div>
+                    Pada mode <strong>Nirkabel</strong>, naikkan frekuensi dari <strong>2.4 GHz</strong> ke <strong>5.8 GHz</strong> pada jarak yang sama. Amati peningkatan redaman ruang bebas (FSPL) dan dampaknya pada <em>Fade Margin</em>.
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                <!-- Input Parameters -->
+                <div class="xl:col-span-5 bg-lab-panel border border-lab-border rounded-2xl p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b border-lab-border pb-3">
+                        <h3 class="font-semibold text-white">Parameter Link</h3>
+                        <div class="flex rounded-lg bg-lab-bg p-0.5 border border-lab-border">
+                            <button onclick="setLbMode('wireless')" id="lb-mode-wireless" class="px-3 py-1 rounded-md text-xs font-medium bg-lab-cyan/20 text-lab-cyan">Nirkabel</button>
+                            <button onclick="setLbMode('cable')" id="lb-mode-cable" class="px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white">Kabel/Optik</button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3.5">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-300">Daya Pancar Tx (dBm)</span>
+                                <span id="lb-ptx-val" class="font-mono-tech text-lab-neon">20 dBm</span>
+                            </div>
+                            <input type="range" id="lb-ptx" min="-10" max="50" step="1" value="20" oninput="calcLinkBudget()" class="w-full slider-neon">
+                        </div>
+
+                        <div id="lb-wireless-only" class="space-y-3.5">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] text-slate-400 mb-1">Gain Antena Tx (dBi)</label>
+                                    <input type="number" id="lb-gtx" value="15" step="0.5" oninput="calcLinkBudget()" class="w-full bg-lab-card border border-lab-border rounded-lg px-2.5 py-1.5 text-sm text-white font-mono-tech">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-slate-400 mb-1">Gain Antena Rx (dBi)</label>
+                                    <input type="number" id="lb-grx" value="15" step="0.5" oninput="calcLinkBudget()" class="w-full bg-lab-card border border-lab-border rounded-lg px-2.5 py-1.5 text-sm text-white font-mono-tech">
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-slate-300">Frekuensi Kerja (GHz)</span>
+                                    <span id="lb-freq-val" class="font-mono-tech text-lab-cyan">2.4 GHz</span>
+                                </div>
+                                <input type="range" id="lb-freq" min="0.4" max="12" step="0.1" value="2.4" oninput="calcLinkBudget()" class="w-full">
+                            </div>
+                        </div>
+
+                        <div id="lb-cable-only" class="hidden space-y-3.5">
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">Jenis Media Kabel</label>
+                                <select id="lb-cable-type" onchange="calcLinkBudget()" class="w-full bg-lab-card border border-lab-border rounded-lg px-2.5 py-1.5 text-sm text-white">
+                                    <option value="0.3">Serat Optik Single-Mode (0.3 dB/km)</option>
+                                    <option value="2.5">Serat Optik Multi-Mode (2.5 dB/km)</option>
+                                    <option value="20">Kabel Koaksial RG-58 (~20 dB/km @ rendah)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-300">Jarak Lintasan (km)</span>
+                                <span id="lb-dist-val" class="font-mono-tech text-lab-amber">5.0 km</span>
+                            </div>
+                            <input type="range" id="lb-dist" min="0.1" max="50" step="0.1" value="5" oninput="calcLinkBudget()" class="w-full slider-amber">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">Rugi Kabel & Konektor (dB)</label>
+                                <input type="number" id="lb-loss" value="4" min="0" step="0.5" oninput="calcLinkBudget()" class="w-full bg-lab-card border border-lab-border rounded-lg px-2.5 py-1.5 text-sm text-white font-mono-tech">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">Sensitivitas Rx (dBm)</label>
+                                <input type="number" id="lb-sens" value="-85" step="1" oninput="calcLinkBudget()" class="w-full bg-lab-card border border-lab-border rounded-lg px-2.5 py-1.5 text-sm text-white font-mono-tech">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results & Power Budget Chart -->
+                <div class="xl:col-span-7 flex flex-col gap-5">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="bg-lab-panel border border-lab-border rounded-xl p-3.5">
+                            <div class="text-[11px] text-slate-400">Redaman Lintasan</div>
+                            <div id="lb-out-pl" class="text-lg font-mono-tech font-bold text-lab-rose mt-1">114.0 dB</div>
+                        </div>
+                        <div class="bg-lab-panel border border-lab-border rounded-xl p-3.5">
+                            <div class="text-[11px] text-slate-400">Daya Terima (Prx)</div>
+                            <div id="lb-out-prx" class="text-lg font-mono-tech font-bold text-lab-cyan mt-1">-68.0 dBm</div>
+                        </div>
+                        <div class="bg-lab-panel border border-lab-border rounded-xl p-3.5">
+                            <div class="text-[11px] text-slate-400">Fade Margin</div>
+                            <div id="lb-out-margin" class="text-lg font-mono-tech font-bold text-lab-neon mt-1">+17.0 dB</div>
+                        </div>
+                        <div class="bg-lab-panel border border-lab-border rounded-xl p-3.5 flex flex-col justify-center">
+                            <div class="text-[11px] text-slate-400">Status Link</div>
+                            <div id="lb-out-status" class="text-sm font-bold text-lab-neon mt-1">● LAYAK</div>
+                        </div>
+                    </div>
+
+                    <!-- Power Profile Chart -->
+                    <div class="bg-lab-panel border border-lab-border rounded-2xl p-4 flex-1 flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xs font-mono-tech font-bold text-white">PROFIL DAYA (POWER BUDGET CHART: Tx → Rx)</h3>
+                            <span id="lb-formula-hint" class="text-[10px] font-mono-tech text-slate-400">FSPL = 92.45 + 20log(f_GHz) + 20log(d_km)</span>
+                        </div>
+                        <div class="flex-1 min-h-[260px] bg-lab-bg border border-lab-border rounded-xl overflow-hidden relative">
+                            <canvas id="canvas-lb" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-lab-border py-4 mt-8 text-center text-xs text-slate-500">
+        Laboratorium Virtual Dasar Telekomunikasi • Dikembangkan untuk Pembelajaran Kompetensi Analitis & Praktis Mahasiswa
+    </footer>
+
+    <!-- ========================================================================= -->
+    <!-- JAVASCRIPT: SIMULATION ENGINE & INTERACTIVITY                             -->
+    <!-- ========================================================================= -->
+    <script>
+        // --- GLOBAL STATE ---
+        let activeTab = 1;
+        let oscRunning = true;
+        let oscPhase = 0;
+        let fgWave = 'sine';
+        let fgMod = 'none';
+        let sysMod = 'AM';
+        let lbMode = 'wireless';
+
+        // --- HELPER: RESPONSIVE CANVAS SIZING ---
+        function fitCanvas(canvas) {
+            if (!canvas) return null;
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            if (rect.width === 0 || rect.height === 0) return null;
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            return { ctx, w: rect.width, h: rect.height };
+        }
+
+        // --- TAB NAVIGATION ---
+        function switchTab(tabNum) {
+            activeTab = tabNum;
+            document.querySelectorAll('.module-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`module-${tabNum}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all border border-transparent text-slate-400 hover:text-white hover:bg-slate-800/70';
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabNum}`);
+            activeBtn.className = 'tab-btn whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all border border-lab-cyan bg-lab-cyan/15 text-lab-cyan shadow-sm';
+
+            // Redraw charts on tab open so canvas dimensions are accurate
+            setTimeout(() => {
+                if (tabNum === 1) updateShannon();
+                if (tabNum === 2) drawSpectrum();
+                if (tabNum === 3) drawSysSim();
+                if (tabNum === 4) calcLinkBudget();
+            }, 30);
+        }
+
+        // =====================================================================
+        // MODUL 1: KONVERTER DAYA, GAIN/SNR, SHANNON-HARTLEY
+        // =====================================================================
+        function convertPower(source) {
+            const wEl = document.getElementById('conv-watt');
+            const dbmEl = document.getElementById('conv-dbm');
+            const dbwEl = document.getElementById('conv-dbw');
+
+            let w = parseFloat(wEl.value);
+            let dbm = parseFloat(dbmEl.value);
+            let dbw = parseFloat(dbwEl.value);
+
+            if (source === 'watt') {
+                if (isNaN(w) || w <= 0) return;
+                dbm = 10 * Math.log10(w * 1000);
+                dbw = dbm - 30;
+                dbmEl.value = dbm.toFixed(2);
+                dbwEl.value = dbw.toFixed(2);
+            } else if (source === 'dbm') {
+                if (isNaN(dbm)) return;
+                w = Math.pow(10, (dbm - 30) / 10);
+                dbw = dbm - 30;
+                wEl.value = w < 0.001 ? w.toExponential(3) : Number(w.toFixed(6));
+                dbwEl.value = dbw.toFixed(2);
+            } else if (source === 'dbw') {
+                if (isNaN(dbw)) return;
+                dbm = dbw + 30;
+                w = Math.pow(10, dbw / 10);
+                wEl.value = w < 0.001 ? w.toExponential(3) : Number(w.toFixed(6));
+                dbmEl.value = dbm.toFixed(2);
+            }
+        }
+
+        function setPowerPreset(watt) {
+            document.getElementById('conv-watt').value = watt;
+            convertPower('watt');
+        }
+
+        function calcGainSNR() {
+            const pin = Math.max(parseFloat(document.getElementById('calc-pin').value) || 0, 1e-12);
+            const pout = Math.max(parseFloat(document.getElementById('calc-pout').value) || 0, 1e-12);
+            const gainDb = 10 * Math.log10(pout / pin);
+            const outGain = document.getElementById('out-gain');
+            const label = gainDb >= 0 ? 'Gain' : 'Redaman';
+            outGain.textContent = `${gainDb >= 0 ? '+' : ''}${gainDb.toFixed(2)} dB (${label})`;
+            outGain.className = `font-mono-tech font-bold ${gainDb >= 0 ? 'text-lab-neon' : 'text-lab-rose'}`;
+
+            const s = Math.max(parseFloat(document.getElementById('calc-s').value) || 0, 1e-12);
+            const n = Math.max(parseFloat(document.getElementById('calc-n').value) || 0, 1e-12);
+            const snrLin = s / n;
+            const snrDb = 10 * Math.log10(snrLin);
+            document.getElementById('out-snr-lin').textContent = snrLin >= 1000 ? snrLin.toExponential(2) : snrLin.toFixed(2);
+            document.getElementById('out-snr-db').textContent = `${snrDb.toFixed(2)} dB`;
+        }
+
+        function formatBitrate(bps) {
+            if (bps >= 1e9) return (bps / 1e9).toFixed(2) + ' Gbps';
+            if (bps >= 1e6) return (bps / 1e6).toFixed(2) + ' Mbps';
+            if (bps >= 1e3) return (bps / 1e3).toFixed(2) + ' kbps';
+            return bps.toFixed(1) + ' bps';
+        }
+
+        function updateShannon() {
+            const bwVal = parseFloat(document.getElementById('shannon-bw').value);
+            const unitMult = parseFloat(document.getElementById('shannon-bw-unit').value);
+            const unitText = unitMult === 1 ? 'Hz' : (unitMult === 1000 ? 'kHz' : 'MHz');
+            const B = bwVal * unitMult;
+            const snrDb = parseFloat(document.getElementById('shannon-snr').value);
+            const snrLin = Math.pow(10, snrDb / 10);
+            const C = B * Math.log2(1 + snrLin);
+
+            document.getElementById('shannon-bw-label').textContent = `${bwVal.toFixed(1)} ${unitText}`;
+            document.getElementById('shannon-snr-label').innerHTML = `${snrDb.toFixed(1)} dB <span class="text-xs text-slate-400 font-normal">(${snrLin < 10 ? snrLin.toFixed(2) : snrLin.toFixed(1)}x)</span>`;
+            document.getElementById('shannon-result').textContent = formatBitrate(C);
+
+            drawShannonCharts(B, snrDb, unitMult, unitText);
+        }
+
+        function drawShannonCharts(currentB, currentSnrDb, unitMult, unitText) {
+            // Chart 1: C vs SNR
+            const c1 = fitCanvas(document.getElementById('canvas-shannon-snr'));
+            if (c1) {
+                const { ctx, w, h } = c1;
+                const pad = { l: 48, r: 16, t: 16, b: 28 };
+                const pw = w - pad.l - pad.r;
+                const ph = h - pad.t - pad.b;
+                ctx.clearRect(0, 0, w, h);
+
+                const maxC = currentB * Math.log2(1 + Math.pow(10, 40 / 10));
+                // Grid
+                ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+                for (let i = 0; i <= 4; i++) {
+                    const y = pad.t + (ph / 4) * i;
+                    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+                    ctx.fillStyle = '#64748b'; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'right';
+                    ctx.fillText(formatBitrate(maxC * (1 - i / 4)).split(' ')[0], pad.l - 6, y + 3);
+                }
+                // X axis labels
+                ctx.textAlign = 'center';
+                [-10, 0, 10, 20, 30, 40].forEach(db => {
+                    const x = pad.l + ((db + 10) / 50) * pw;
+                    ctx.fillText(db + 'dB', x, h - 8);
+                });
+                // Curve
+                ctx.beginPath();
+                ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 2.5;
+                for (let db = -10; db <= 40; db += 0.5) {
+                    const val = currentB * Math.log2(1 + Math.pow(10, db / 10));
+                    const x = pad.l + ((db + 10) / 50) * pw;
+                    const y = pad.t + ph - (val / maxC) * ph;
+                    if (db === -10) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                // Current Point
+                const curC = currentB * Math.log2(1 + Math.pow(10, currentSnrDb / 10));
+                const cx = pad.l + ((currentSnrDb + 10) / 50) * pw;
+                const cy = pad.t + ph - (curC / maxC) * ph;
+                ctx.fillStyle = '#00f59b';
+                ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#0b0f19'; ctx.lineWidth = 2; ctx.stroke();
+            }
+
+            // Chart 2: C vs Bandwidth
+            const c2 = fitCanvas(document.getElementById('canvas-shannon-bw'));
+            if (c2) {
+                const { ctx, w, h } = c2;
+                const pad = { l: 48, r: 16, t: 16, b: 28 };
+                const pw = w - pad.l - pad.r;
+                const ph = h - pad.t - pad.b;
+                ctx.clearRect(0, 0, w, h);
+
+                const snrLin = Math.pow(10, currentSnrDb / 10);
+                const maxB = 100 * unitMult;
+                const maxC = maxB * Math.log2(1 + snrLin);
+
+                ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+                for (let i = 0; i <= 4; i++) {
+                    const y = pad.t + (ph / 4) * i;
+                    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+                    ctx.fillStyle = '#64748b'; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'right';
+                    ctx.fillText(formatBitrate(maxC * (1 - i / 4)).split(' ')[0], pad.l - 6, y + 3);
+                }
+                ctx.textAlign = 'center';
+                [0, 25, 50, 75, 100].forEach(bv => {
+                    const x = pad.l + (bv / 100) * pw;
+                    ctx.fillText(`${bv}${unitText}`, x, h - 8);
+                });
+
+                ctx.beginPath();
+                ctx.strokeStyle = '#00f59b'; ctx.lineWidth = 2.5;
+                ctx.moveTo(pad.l, pad.t + ph);
+                ctx.lineTo(pad.l + pw, pad.t);
+                ctx.stroke();
+
+                const curBVal = currentB / unitMult;
+                const cx = pad.l + (curBVal / 100) * pw;
+                const cy = pad.t + ph - (curBVal / 100) * ph;
+                ctx.fillStyle = '#00e5ff';
+                ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#0b0f19'; ctx.lineWidth = 2; ctx.stroke();
+            }
+        }
+
+        // =====================================================================
+        // MODUL 2: FUNCTION GENERATOR, OSILOSKOP & SPECTRUM ANALYZER
+        // =====================================================================
+        function setFgWave(w) {
+            fgWave = w;
+            document.querySelectorAll('.fg-wave-btn').forEach(b => {
+                b.className = 'fg-wave-btn py-2 rounded-lg text-xs font-medium border border-lab-border bg-lab-card text-slate-400 hover:text-white';
+            });
+            document.getElementById(`fg-wave-${w}`).className = 'fg-wave-btn py-2 rounded-lg text-xs font-medium border border-lab-cyan bg-lab-cyan/15 text-lab-cyan';
+            drawSpectrum();
+        }
+
+        function setFgMod(m) {
+            fgMod = m;
+            document.querySelectorAll('.fg-mod-btn').forEach(b => {
+                b.className = 'fg-mod-btn py-2 rounded-lg text-xs font-medium border border-lab-border bg-lab-card text-slate-400 hover:text-white';
+            });
+            document.getElementById(`fg-mod-${m}`).className = 'fg-mod-btn py-2 rounded-lg text-xs font-medium border border-lab-neon bg-lab-neon/15 text-lab-neon';
+            const modPanel = document.getElementById('fg-mod-controls');
+            if (m === 'none') {
+                modPanel.classList.add('hidden');
+            } else {
+                modPanel.classList.remove('hidden');
+                document.getElementById('fg-mod-index-title').textContent = m === 'am' ? 'Indeks Modulasi AM (m)' : 'Indeks Deviasi FM (β)';
+            }
+            drawSpectrum();
+        }
+
+        function toggleOscRun() {
+            oscRunning = !oscRunning;
+            const btn = document.getElementById('osc-run-btn');
+            if (oscRunning) {
+                btn.textContent = '● RUN';
+                btn.className = 'px-3 py-1 rounded-lg text-xs font-mono-tech font-bold bg-lab-neon/15 text-lab-neon border border-lab-neon/40 hover:bg-lab-neon/25 transition';
+            } else {
+                btn.textContent = '❚❚ HOLD';
+                btn.className = 'px-3 py-1 rounded-lg text-xs font-mono-tech font-bold bg-lab-amber/15 text-lab-amber border border-lab-amber/40 hover:bg-lab-amber/25 transition';
+            }
+        }
+
+        function updateFgLabels() {
+            const fm = parseFloat(document.getElementById('fg-freq').value);
+            const amp = parseFloat(document.getElementById('fg-amp').value);
+            const fc = parseFloat(document.getElementById('fg-fc').value);
+            const idx = parseFloat(document.getElementById('fg-mod-index').value);
+
+            document.getElementById('fg-freq-val').textContent = `${fm.toFixed(1)} kHz`;
+            document.getElementById('fg-amp-val').textContent = `${amp.toFixed(1)} Vp`;
+            document.getElementById('fg-fc-val').textContent = `${fc.toFixed(1)} kHz`;
+            document.getElementById('fg-mod-index-val').textContent = idx.toFixed(1);
+            document.getElementById('osc-readout').textContent = `Vpp: ${(amp * 2).toFixed(1)} V | fₘ: ${fm.toFixed(1)} kHz`;
+
+            drawSpectrum();
+        }
+
+        function sampleWave(type, phase) {
+            const p = ((phase % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+            if (type === 'sine') return Math.sin(phase);
+            if (type === 'square') return p < Math.PI ? 1 : -1;
+            // triangle
+            return p < Math.PI ? (-1 + (2 / Math.PI) * p) : (3 - (2 / Math.PI) * p);
+        }
+
+        function drawOscilloscope() {
+            if (activeTab !== 2) return;
+            const c = fitCanvas(document.getElementById('canvas-osc'));
+            if (!c) return;
+            const { ctx, w, h } = c;
+
+            // Grid (10 x 8 divs)
+            ctx.strokeStyle = 'rgba(0, 245, 155, 0.12)';
+            ctx.lineWidth = 1;
+            for (let i = 1; i < 10; i++) {
+                ctx.beginPath(); ctx.moveTo((w / 10) * i, 0); ctx.lineTo((w / 10) * i, h); ctx.stroke();
+            }
+            for (let j = 1; j < 8; j++) {
+                ctx.beginPath(); ctx.moveTo(0, (h / 8) * j); ctx.lineTo(w, (h / 8) * j); ctx.stroke();
+            }
+            // Center axes
+            ctx.strokeStyle = 'rgba(0, 245, 155, 0.35)';
+            ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.stroke();
+
+            const fm = parseFloat(document.getElementById('fg-freq').value) * 1000;
+            const amp = parseFloat(document.getElementById('fg-amp').value);
+            const fc = parseFloat(document.getElementById('fg-fc').value) * 1000;
+            const mIdx = parseFloat(document.getElementById('fg-mod-index').value);
+            const timeDiv = parseFloat(document.getElementById('osc-timediv').value) / 1000; // s/div
+            const voltDiv = parseFloat(document.getElementById('osc-voltdiv').value);
+            const totalTime = timeDiv * 10;
+            const pxPerVolt = (h / 8) / voltDiv;
+
+            ctx.beginPath();
+            ctx.strokeStyle = '#00f59b';
+            ctx.lineWidth = 2;
+            ctx.shadowColor = '#00f59b';
+            ctx.shadowBlur = 6;
+
+            for (let x = 0; x <= w; x++) {
+                const t = (x / w) * totalTime;
+                const mt = sampleWave(fgWave, 2 * Math.PI * fm * t + oscPhase);
+                let val = 0;
+                if (fgMod === 'none') {
+                    val = amp * mt;
+                } else if (fgMod === 'am') {
+                    val = (amp / 2) * (1 + mIdx * mt) * Math.sin(2 * Math.PI * fc * t + oscPhase * 2);
+                } else if (fgMod === 'fm') {
+                    val = amp * Math.sin(2 * Math.PI * fc * t + mIdx * 2.5 * Math.sin(2 * Math.PI * fm * t + oscPhase));
+                }
+                const y = h / 2 - val * pxPerVolt;
+                if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+        }
+
+        function drawSpectrum() {
+            const c = fitCanvas(document.getElementById('canvas-spec'));
+            if (!c) return;
+            const { ctx, w, h } = c;
+            const pad = { l: 36, r: 16, t: 16, b: 26 };
+            const pw = w - pad.l - pad.r;
+            const ph = h - pad.t - pad.b;
+
+            ctx.strokeStyle = 'rgba(0, 229, 255, 0.1)'; ctx.lineWidth = 1;
+            for (let i = 0; i <= 8; i++) {
+                const x = pad.l + (pw / 8) * i;
+                ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+                ctx.fillStyle = '#64748b'; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'center';
+                ctx.fillText(`${i * 5}k`, x, h - 8);
+            }
+            for (let j = 0; j <= 4; j++) {
+                const y = pad.t + (ph / 4) * j;
+                ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+            }
+
+            const fm = parseFloat(document.getElementById('fg-freq').value); // kHz
+            const amp = parseFloat(document.getElementById('fg-amp').value);
+            const fc = parseFloat(document.getElementById('fg-fc').value); // kHz
+            const mIdx = parseFloat(document.getElementById('fg-mod-index').value);
+            const maxF = 40; // kHz
+
+            const peaks = [];
+            if (fgMod === 'none') {
+                peaks.push({ f: fm, a: amp / 5, label: 'fₘ' });
+                if (fgWave === 'square') {
+                    peaks.push({ f: fm * 3, a: (amp / 5) / 3, label: '3fₘ' });
+                    peaks.push({ f: fm * 5, a: (amp / 5) / 5, label: '5fₘ' });
+                } else if (fgWave === 'triangle') {
+                    peaks.push({ f: fm * 3, a: (amp / 5) / 9, label: '3fₘ' });
+                }
+            } else if (fgMod === 'am') {
+                const ca = (amp / 5) * 0.8;
+                peaks.push({ f: fc, a: ca, label: 'fc' });
+                peaks.push({ f: fc - fm, a: ca * (mIdx / 2), label: 'LSB' });
+                peaks.push({ f: fc + fm, a: ca * (mIdx / 2), label: 'USB' });
+            } else if (fgMod === 'fm') {
+                const ca = (amp / 5) * 0.85;
+                peaks.push({ f: fc, a: ca * Math.max(0.2, 1 - mIdx * 0.45), label: 'fc' });
+                for (let n = 1; n <= 3; n++) {
+                    const sa = ca * Math.pow(Math.min(mIdx, 1.4) / (n + 0.6), n);
+                    if (fc - n * fm > 0) peaks.push({ f: fc - n * fm, a: sa, label: '' });
+                    if (fc + n * fm < maxF) peaks.push({ f: fc + n * fm, a: sa, label: '' });
+                }
+            }
+
+            // Draw noise floor
+            ctx.beginPath();
+            ctx.strokeStyle = 'rgba(0, 229, 255, 0.35)';
+            ctx.lineWidth = 1.2;
+            for (let x = pad.l; x <= w - pad.r; x += 2) {
+                const y = pad.t + ph - (Math.random() * 6 + 3);
+                if (x === pad.l) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Draw peaks
+            peaks.forEach(p => {
+                if (p.f < 0 || p.f > maxF) return;
+                const x = pad.l + (p.f / maxF) * pw;
+                const barH = Math.min(p.a, 1) * (ph - 12);
+                const grad = ctx.createLinearGradient(0, pad.t + ph - barH, 0, pad.t + ph);
+                grad.addColorStop(0, '#00e5ff');
+                grad.addColorStop(1, 'rgba(0, 229, 255, 0.1)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(x - 3, pad.t + ph - barH, 6, barH);
+                if (p.label) {
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '10px JetBrains Mono';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(p.label, x, pad.t + ph - barH - 5);
+                }
+            });
+        }
+
+        // Animation loop for oscilloscope
+        function animateLoop() {
+            if (activeTab === 2 && oscRunning) {
+                oscPhase += 0.08;
+                drawOscilloscope();
+            }
+            requestAnimationFrame(animateLoop);
+        }
+
+        // =====================================================================
+        // MODUL 3: SIMULASI SISTEM (MODULASI, AWGN, DEMODULASI)
+        // =====================================================================
+        function setSysMod(m) {
+            sysMod = m;
+            document.getElementById('sys-block-mod').textContent = m;
+            document.querySelectorAll('.sys-mod-btn').forEach(b => {
+                b.className = 'sys-mod-btn py-1.5 rounded-lg text-xs font-medium border border-lab-border bg-lab-bg text-slate-400 hover:text-white';
+            });
+            document.getElementById(`sys-mod-${m}`).className = 'sys-mod-btn py-1.5 rounded-lg text-xs font-medium border border-lab-neon bg-lab-neon/15 text-lab-neon';
+            document.getElementById('sys-label-a').textContent = m === 'BPSK' ? 'Bit Stream Digital (1 / -1)' : 'Analog Sine Wave';
+            drawSysSim();
+        }
+
+        function gaussianNoise() {
+            let u = 0, v = 0;
+            while (u === 0) u = Math.random();
+            while (v === 0) v = Math.random();
+            return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+        }
+
+        function drawSignalLine(canvasId, data, color) {
+            const c = fitCanvas(document.getElementById(canvasId));
+            if (!c) return;
+            const { ctx, w, h } = c;
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+            ctx.beginPath();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.8;
+            for (let i = 0; i < data.length; i++) {
+                const x = (i / (data.length - 1)) * w;
+                const y = h / 2 - data[i] * (h * 0.36);
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        function drawSysSim() {
+            const snrDb = parseFloat(document.getElementById('sys-snr').value);
+            document.getElementById('sys-snr-val').textContent = `${snrDb} dB`;
+            document.getElementById('sys-block-snr').textContent = `${snrDb} dB`;
+
+            const noiseStd = Math.pow(10, -snrDb / 20) * 0.8;
+            const N = 400;
+            const tx = [], ch = [], rx = [];
+            const bits = [1, -1, 1, 1, -1, 1, -1, -1];
+
+            for (let i = 0; i < N; i++) {
+                const t = i / N;
+                let msg = 0;
+                if (sysMod === 'BPSK') {
+                    msg = bits[Math.floor(t * bits.length)];
+                } else {
+                    msg = Math.sin(2 * Math.PI * 3 * t);
+                }
+                tx.push(msg);
+
+                let modSig = 0;
+                if (sysMod === 'AM') {
+                    modSig = 0.55 * (1 + 0.8 * msg) * Math.sin(2 * Math.PI * 28 * t);
+                } else if (sysMod === 'FM') {
+                    modSig = 0.85 * Math.sin(2 * Math.PI * 22 * t + 3.0 * Math.cos(2 * Math.PI * 3 * t));
+                } else {
+                    modSig = 0.85 * msg * Math.sin(2 * Math.PI * 24 * t);
+                }
+
+                const n = gaussianNoise() * noiseStd;
+                ch.push(Math.max(-1.3, Math.min(1.3, modSig + n)));
+
+                // Simulated demodulated output quality based on modulation robustness
+                const rxNoiseFactor = sysMod === 'FM' ? 0.35 : (sysMod === 'BPSK' ? 0.25 : 0.9);
+                let dem = msg + n * rxNoiseFactor;
+                if (sysMod === 'BPSK') {
+                    dem = dem >= 0 ? 1 : -1;
+                }
+                rx.push(Math.max(-1.25, Math.min(1.25, dem)));
+            }
+
+            drawSignalLine('canvas-sys-tx', tx, '#00e5ff');
+            drawSignalLine('canvas-sys-ch', ch, '#ff4757');
+            drawSignalLine('canvas-sys-rx', rx, '#00f59b');
+
+            // Quality Indicator
+            const qt = document.getElementById('sys-quality-text');
+            const qb = document.getElementById('sys-quality-badge');
+            if (snrDb >= 15) {
+                qt.textContent = 'Sangat Baik (Jernih)'; qt.className = 'text-sm font-bold text-lab-neon';
+                qb.className = 'w-3.5 h-3.5 rounded-full bg-lab-neon shadow-[0_0_10px_#00f59b]';
+            } else if (snrDb >= 5) {
+                qt.textContent = 'Cukup (Ada Noise)'; qt.className = 'text-sm font-bold text-lab-amber';
+                qb.className = 'w-3.5 h-3.5 rounded-full bg-lab-amber shadow-[0_0_10px_#ffb300]';
+            } else {
+                qt.textContent = 'Buruk (Distorsi Tinggi)'; qt.className = 'text-sm font-bold text-lab-rose';
+                qb.className = 'w-3.5 h-3.5 rounded-full bg-lab-rose shadow-[0_0_10px_#ff4757]';
+            }
+        }
+
+        // =====================================================================
+        // MODUL 4: LINK BUDGET (NIRKABEL & KABEL)
+        // =====================================================================
+        function setLbMode(mode) {
+            lbMode = mode;
+            const wBtn = document.getElementById('lb-mode-wireless');
+            const cBtn = document.getElementById('lb-mode-cable');
+            if (mode === 'wireless') {
+                wBtn.className = 'px-3 py-1 rounded-md text-xs font-medium bg-lab-cyan/20 text-lab-cyan';
+                cBtn.className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white';
+                document.getElementById('lb-wireless-only').classList.remove('hidden');
+                document.getElementById('lb-cable-only').classList.add('hidden');
+                document.getElementById('lb-formula-hint').textContent = 'FSPL = 92.45 + 20log(f_GHz) + 20log(d_km)';
+            } else {
+                cBtn.className = 'px-3 py-1 rounded-md text-xs font-medium bg-lab-neon/20 text-lab-neon';
+                wBtn.className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white';
+                document.getElementById('lb-wireless-only').classList.add('hidden');
+                document.getElementById('lb-cable-only').classList.remove('hidden');
+                document.getElementById('lb-formula-hint').textContent = 'Redaman Kabel = α (dB/km) × Jarak (km)';
+            }
+            calcLinkBudget();
+        }
+
+        function calcLinkBudget() {
+            const ptx = parseFloat(document.getElementById('lb-ptx').value);
+            const dist = parseFloat(document.getElementById('lb-dist').value);
+            const loss = parseFloat(document.getElementById('lb-loss').value) || 0;
+            const sens = parseFloat(document.getElementById('lb-sens').value) || -85;
+
+            document.getElementById('lb-ptx-val').textContent = `${ptx} dBm`;
+            document.getElementById('lb-dist-val').textContent = `${dist.toFixed(1)} km`;
+
+            let pathLoss = 0, gtx = 0, grx = 0;
+            if (lbMode === 'wireless') {
+                gtx = parseFloat(document.getElementById('lb-gtx').value) || 0;
+                grx = parseFloat(document.getElementById('lb-grx').value) || 0;
+                const freq = parseFloat(document.getElementById('lb-freq').value);
+                document.getElementById('lb-freq-val').textContent = `${freq.toFixed(1)} GHz`;
+                pathLoss = 92.45 + 20 * Math.log10(freq) + 20 * Math.log10(dist);
+            } else {
+                const alpha = parseFloat(document.getElementById('lb-cable-type').value);
+                pathLoss = alpha * dist;
+            }
+
+            const prx = ptx + gtx + grx - loss - pathLoss;
+            const margin = prx - sens;
+
+            document.getElementById('lb-out-pl').textContent = `${pathLoss.toFixed(1)} dB`;
+            document.getElementById('lb-out-prx').textContent = `${prx.toFixed(1)} dBm`;
+            document.getElementById('lb-out-margin').textContent = `${margin >= 0 ? '+' : ''}${margin.toFixed(1)} dB`;
+
+            const statusEl = document.getElementById('lb-out-status');
+            if (margin >= 10) {
+                statusEl.textContent = '● LAYAK'; statusEl.className = 'text-sm font-bold text-lab-neon mt-1';
+            } else if (margin >= 0) {
+                statusEl.textContent = '▲ KRITIS'; statusEl.className = 'text-sm font-bold text-lab-amber mt-1';
+            } else {
+                statusEl.textContent = '✖ GAGAL / PUTUS'; statusEl.className = 'text-sm font-bold text-lab-rose mt-1';
+            }
+
+            drawLinkBudgetChart(ptx, gtx, grx, loss, pathLoss, prx, sens);
+        }
+
+        function drawLinkBudgetChart(ptx, gtx, grx, loss, pathLoss, prx, sens) {
+            const c = fitCanvas(document.getElementById('canvas-lb'));
+            if (!c) return;
+            const { ctx, w, h } = c;
+            const pad = { l: 48, r: 24, t: 24, b: 32 };
+            const pw = w - pad.l - pad.r;
+            const ph = h - pad.t - pad.b;
+
+            const points = lbMode === 'wireless'
+                ? [
+                    { label: 'Tx', val: ptx },
+                    { label: 'Kabel Tx', val: ptx - loss / 2 },
+                    { label: 'Ant. Tx', val: ptx - loss / 2 + gtx },
+                    { label: 'Ant. Rx', val: ptx - loss / 2 + gtx - pathLoss },
+                    { label: 'Rx In', val: prx }
+                  ]
+                : [
+                    { label: 'Tx', val: ptx },
+                    { label: 'Kon. Tx', val: ptx - loss / 2 },
+                    { label: 'Tengah', val: ptx - loss / 2 - pathLoss / 2 },
+                    { label: 'Ujung', val: ptx - loss / 2 - pathLoss },
+                    { label: 'Rx In', val: prx }
+                  ];
+
+            const allVals = [...points.map(p => p.val), sens];
+            const maxY = Math.max(...allVals, 40) + 10;
+            const minY = Math.min(...allVals, -100) - 10;
+            const mapY = v => pad.t + ph - ((v - minY) / (maxY - minY)) * ph;
+
+            // Grid
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+            for (let i = 0; i <= 5; i++) {
+                const v = minY + ((maxY - minY) / 5) * i;
+                const y = mapY(v);
+                ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+                ctx.fillStyle = '#64748b'; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'right';
+                ctx.fillText(Math.round(v), pad.l - 6, y + 3);
+            }
+
+            // Receiver Sensitivity Threshold Line
+            const sy = mapY(sens);
+            ctx.save();
+            ctx.setLineDash([6, 4]);
+            ctx.strokeStyle = '#ff4757'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(pad.l, sy); ctx.lineTo(w - pad.r, sy); ctx.stroke();
+            ctx.restore();
+            ctx.fillStyle = '#ff4757'; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'left';
+            ctx.fillText(`Sensitivitas Rx (${sens} dBm)`, pad.l + 6, sy - 6);
+
+            // Power Profile Line
+            ctx.beginPath();
+            ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 3;
+            points.forEach((pt, idx) => {
+                const x = pad.l + (idx / (points.length - 1)) * pw;
+                const y = mapY(pt.val);
+                if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // Nodes & Labels
+            points.forEach((pt, idx) => {
+                const x = pad.l + (idx / (points.length - 1)) * pw;
+                const y = mapY(pt.val);
+                ctx.fillStyle = idx === points.length - 1 ? (prx >= sens ? '#00f59b' : '#ff4757') : '#00e5ff';
+                ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#e2e8f0'; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'center';
+                ctx.fillText(`${pt.val.toFixed(1)}`, x, y - 10);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText(pt.label, x, h - 10);
+            });
+        }
+
+        // --- INITIALIZATION ---
+        window.addEventListener('resize', () => {
+            if (activeTab === 1) updateShannon();
+            if (activeTab === 2) { drawOscilloscope(); drawSpectrum(); }
+            if (activeTab === 3) drawSysSim();
+            if (activeTab === 4) calcLinkBudget();
+        });
+
+        window.onload = function () {
+            convertPower('watt');
+            calcGainSNR();
+            updateShannon();
+            animateLoop();
+        };
+    </script>
+</body>
+</html>
